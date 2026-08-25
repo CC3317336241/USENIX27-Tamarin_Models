@@ -327,9 +327,9 @@ The updated group key remains unknown to the adversary.
 | ----------------------------- | --------------------------------------------------------------- |
 | Group-key establishment       | Group-key secrecy                                               |
 | Hierarchical key confirmation | Group-key agreement                                             |
-| Member join                   | backward secrecy                                                |
-| Member leave                  | forward secrecy                                                 |
-| Group-key update              | updated-key secrecy                                             |
+| Member join                   | Backward secrecy                                                |
+| Member leave                  | Forward secrecy                                                 |
+| Group-key update              | Updated-key secrecy                                             |
 
 ## Running the Models
 
