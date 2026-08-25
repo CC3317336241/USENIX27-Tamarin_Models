@@ -1,0 +1,1343 @@
+theory ConfGroup_Hierarchical_Confirmation_n4
+begin
+
+builtins: hashing, signing
+
+// Equality restriction
+restriction Equality:
+  "All x y #i.
+     Eq(x,y) @ i ==> x = y"
+
+// Initialization
+rule Init:
+  [
+    Fr(~e),
+    Fr(~gk),
+    Fr(~kc),
+    Fr(~ed),
+    Fr(~mvd),
+    Fr(~opd),
+    Fr(~skTR),
+    Fr(~skCH1),
+    Fr(~skCH2),
+    Fr(~skP1),
+    Fr(~skP2),
+    Fr(~skP3),
+    Fr(~skP4)
+  ]
+  --[
+      InitGroup(
+        ~e,
+        ~gk,
+        ~kc)
+    ]->
+  [
+    P1_Start(
+      ~e,
+      ~gk,
+      ~kc,
+      ~ed,
+      ~mvd,
+      ~opd,
+      ~skP1,
+      pk(~skTR)),
+    P2_Start(
+      ~e,
+      ~gk,
+      ~kc,
+      ~ed,
+      ~mvd,
+      ~opd,
+      ~skP2,
+      pk(~skTR)),
+    P3_Start(
+      ~e,
+      ~gk,
+      ~kc,
+      ~ed,
+      ~mvd,
+      ~opd,
+      ~skP3,
+      pk(~skTR)),
+    P4_Start(
+      ~e,
+      ~gk,
+      ~kc,
+      ~ed,
+      ~mvd,
+      ~opd,
+      ~skP4,
+      pk(~skTR)),
+    CH1_Start(
+      ~e,
+      ~kc,
+      ~skCH1,
+      pk(~skP1),
+      pk(~skP2)),
+    CH2_Start(
+      ~e,
+      ~kc,
+      ~skCH2,
+      pk(~skP3),
+      pk(~skP4)),
+    TR_Start(
+      ~e,
+      ~gk,
+      ~kc,
+      ~ed,
+      ~mvd,
+      ~opd,
+      ~skTR,
+      pk(~skCH1),
+      pk(~skCH2))
+  ]
+
+// Member evidence generation
+rule P1_Generate_MAEM:
+  let
+      bindHash =
+        h(
+          <'member-evidence',
+           'P1',
+           'lambda1',
+           'c1',
+           'stateCont',
+           kc>
+        )
+      sigma =
+        sign(
+          bindHash,
+          skP1)
+      ev =
+        <bindHash,
+         sigma>
+      maem =
+        <'MAEM',
+         'P1',
+         'lambda1',
+         'c1',
+         'stateCont',
+         ev>
+  in
+  [
+    P1_Start(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      skP1,
+      pkTR)
+  ]
+  --[
+      MAEMGenerated(
+        'P1',
+        'c1',
+        e,
+        kc)
+    ]->
+  [
+    Out(maem),
+    P1_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR)
+  ]
+
+rule P2_Generate_MAEM:
+  let
+      bindHash =
+        h(
+          <'member-evidence',
+           'P2',
+           'lambda2',
+           'c1',
+           'stateCont',
+           kc>
+        )
+      sigma =
+        sign(
+          bindHash,
+          skP2)
+      ev =
+        <bindHash,
+         sigma>
+      maem =
+        <'MAEM',
+         'P2',
+         'lambda2',
+         'c1',
+         'stateCont',
+         ev>
+  in
+  [
+    P2_Start(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      skP2,
+      pkTR)
+  ]
+  --[
+      MAEMGenerated(
+        'P2',
+        'c1',
+        e,
+        kc)
+    ]->
+  [
+    Out(maem),
+    P2_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR)
+  ]
+
+rule P3_Generate_MAEM:
+  let
+      bindHash =
+        h(
+          <'member-evidence',
+           'P3',
+           'lambda3',
+           'c2',
+           'stateCont',
+           kc>
+        )
+      sigma =
+        sign(
+          bindHash,
+          skP3)
+      ev =
+        <bindHash,
+         sigma>
+      maem =
+        <'MAEM',
+         'P3',
+         'lambda3',
+         'c2',
+         'stateCont',
+         ev>
+  in
+  [
+    P3_Start(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      skP3,
+      pkTR)
+  ]
+  --[
+      MAEMGenerated(
+        'P3',
+        'c2',
+        e,
+        kc)
+    ]->
+  [
+    Out(maem),
+    P3_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR)
+  ]
+
+rule P4_Generate_MAEM:
+  let
+      bindHash =
+        h(
+          <'member-evidence',
+           'P4',
+           'lambda4',
+           'c2',
+           'stateCont',
+           kc>
+        )
+      sigma =
+        sign(
+          bindHash,
+          skP4)
+      ev =
+        <bindHash,
+         sigma>
+      maem =
+        <'MAEM',
+         'P4',
+         'lambda4',
+         'c2',
+         'stateCont',
+         ev>
+  in
+  [
+    P4_Start(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      skP4,
+      pkTR)
+  ]
+  --[
+      MAEMGenerated(
+        'P4',
+        'c2',
+        e,
+        kc)
+    ]->
+  [
+    Out(maem),
+    P4_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR)
+  ]
+
+// Cluster-level validation
+rule CH1_Generate_CAEM:
+  let
+      expectedBH1 =
+        h(
+          <'member-evidence',
+           'P1',
+           'lambda1',
+           'c1',
+           'stateCont',
+           kc>
+        )
+      expectedBH2 =
+        h(
+          <'member-evidence',
+           'P2',
+           'lambda2',
+           'c1',
+           'stateCont',
+           kc>
+        )
+      maem1 =
+        <'MAEM',
+         'P1',
+         'lambda1',
+         'c1',
+         'stateCont',
+         <bh1,sigP1>>
+      maem2 =
+        <'MAEM',
+         'P2',
+         'lambda2',
+         'c1',
+         'stateCont',
+         <bh2,sigP2>>
+      mes =
+        <<'P1',h(maem1)>,
+         <'P2',h(maem2)>>
+      chBind =
+        h(
+          <'member-evidence',
+           'CH1',
+           'lambdaCH1',
+           'c1',
+           'stateCont',
+           kc>
+        )
+      sigCHState =
+        sign(
+          chBind,
+          skCH1)
+      evCH =
+        <chBind,
+         sigCHState>
+      chHash =
+        h(
+          <'cluster-validation',
+           'c1',
+           'CH1',
+           'stateCont',
+           evCH,
+           mes,
+           kc>
+        )
+      sigmaCH =
+        sign(
+          chHash,
+          skCH1)
+      caem =
+        <'CAEM',
+         'c1',
+         'CH1',
+         'stateCont',
+         evCH,
+         mes,
+         sigmaCH>
+  in
+  [
+    CH1_Start(
+      e,
+      kc,
+      skCH1,
+      pkP1,
+      pkP2),
+    In(
+      <'MAEM',
+       'P1',
+       'lambda1',
+       'c1',
+       'stateCont',
+       <bh1,sigP1>>
+    ),
+    In(
+      <'MAEM',
+       'P2',
+       'lambda2',
+       'c1',
+       'stateCont',
+       <bh2,sigP2>>
+    )
+  ]
+  --[
+      Eq(
+        bh1,
+        expectedBH1),
+      Eq(
+        verify(
+          sigP1,
+          bh1,
+          pkP1),
+        true),
+      Eq(
+        bh2,
+        expectedBH2),
+      Eq(
+        verify(
+          sigP2,
+          bh2,
+          pkP2),
+        true),
+      MAEMVerified(
+        'CH1',
+        'P1',
+        e,
+        kc),
+      MAEMVerified(
+        'CH1',
+        'P2',
+        e,
+        kc),
+      ClusterValidated(
+        'CH1',
+        e,
+        kc),
+      CAEMGenerated(
+        'CH1',
+        e,
+        kc)
+    ]->
+  [
+    Out(caem)
+  ]
+
+rule CH2_Generate_CAEM:
+  let
+      expectedBH3 =
+        h(
+          <'member-evidence',
+           'P3',
+           'lambda3',
+           'c2',
+           'stateCont',
+           kc>
+        )
+      expectedBH4 =
+        h(
+          <'member-evidence',
+           'P4',
+           'lambda4',
+           'c2',
+           'stateCont',
+           kc>
+        )
+      maem3 =
+        <'MAEM',
+         'P3',
+         'lambda3',
+         'c2',
+         'stateCont',
+         <bh3,sigP3>>
+      maem4 =
+        <'MAEM',
+         'P4',
+         'lambda4',
+         'c2',
+         'stateCont',
+         <bh4,sigP4>>
+      mes =
+        <<'P3',h(maem3)>,
+         <'P4',h(maem4)>>
+      chBind =
+        h(
+          <'member-evidence',
+           'CH2',
+           'lambdaCH2',
+           'c2',
+           'stateCont',
+           kc>
+        )
+      sigCHState =
+        sign(
+          chBind,
+          skCH2)
+      evCH =
+        <chBind,
+         sigCHState>
+      chHash =
+        h(
+          <'cluster-validation',
+           'c2',
+           'CH2',
+           'stateCont',
+           evCH,
+           mes,
+           kc>
+        )
+      sigmaCH =
+        sign(
+          chHash,
+          skCH2)
+      caem =
+        <'CAEM',
+         'c2',
+         'CH2',
+         'stateCont',
+         evCH,
+         mes,
+         sigmaCH>
+  in
+  [
+    CH2_Start(
+      e,
+      kc,
+      skCH2,
+      pkP3,
+      pkP4),
+    In(
+      <'MAEM',
+       'P3',
+       'lambda3',
+       'c2',
+       'stateCont',
+       <bh3,sigP3>>
+    ),
+    In(
+      <'MAEM',
+       'P4',
+       'lambda4',
+       'c2',
+       'stateCont',
+       <bh4,sigP4>>
+    )
+  ]
+  --[
+      Eq(
+        bh3,
+        expectedBH3),
+      Eq(
+        verify(
+          sigP3,
+          bh3,
+          pkP3),
+        true),
+      Eq(
+        bh4,
+        expectedBH4),
+      Eq(
+        verify(
+          sigP4,
+          bh4,
+          pkP4),
+        true),
+      MAEMVerified(
+        'CH2',
+        'P3',
+        e,
+        kc),
+      MAEMVerified(
+        'CH2',
+        'P4',
+        e,
+        kc),
+      ClusterValidated(
+        'CH2',
+        e,
+        kc),
+      CAEMGenerated(
+        'CH2',
+        e,
+        kc)
+    ]->
+  [
+    Out(caem)
+  ]
+
+// Root-level validation
+rule TR_Generate_GAEM:
+  let
+      mes1 =
+        <<'P1',d1>,
+         <'P2',d2>>
+      evCH1 =
+        <bhCH1,
+         sigEvCH1>
+      expectedCHBind1 =
+        h(
+          <'member-evidence',
+           'CH1',
+           'lambdaCH1',
+           'c1',
+           'stateCont',
+           kc>
+        )
+      chHash1 =
+        h(
+          <'cluster-validation',
+           'c1',
+           'CH1',
+           'stateCont',
+           evCH1,
+           mes1,
+           kc>
+        )
+      caem1 =
+        <'CAEM',
+         'c1',
+         'CH1',
+         'stateCont',
+         evCH1,
+         mes1,
+         sigCH1>
+      mes2 =
+        <<'P3',d3>,
+         <'P4',d4>>
+      evCH2 =
+        <bhCH2,
+         sigEvCH2>
+      expectedCHBind2 =
+        h(
+          <'member-evidence',
+           'CH2',
+           'lambdaCH2',
+           'c2',
+           'stateCont',
+           kc>
+        )
+      chHash2 =
+        h(
+          <'cluster-validation',
+           'c2',
+           'CH2',
+           'stateCont',
+           evCH2,
+           mes2,
+           kc>
+        )
+      caem2 =
+        <'CAEM',
+         'c2',
+         'CH2',
+         'stateCont',
+         evCH2,
+         mes2,
+         sigCH2>
+      ces =
+        <<'c1',h(caem1)>,
+         <'c2',h(caem2)>>
+      trBind =
+        h(
+          <'member-evidence',
+           'TR',
+           'lambdaTR',
+           'root',
+           'stateCont',
+           kc>
+        )
+      sigTRState =
+        sign(
+          trBind,
+          skTR)
+      evTR =
+        <trBind,
+         sigTRState>
+      attSum =
+        <'TR',
+         'stateCont',
+         evTR,
+         ces>
+      asd =
+        h(
+          <'attestation-summary',
+           attSum>
+        )
+      ags =
+        <ed,
+         mvd,
+         opd,
+         kc,
+         asd>
+      gsd =
+        h(
+          <'group-state',
+           ags>
+        )
+      sigmaTR =
+        sign(
+          gsd,
+          skTR)
+      gaem =
+        <'GAEM',
+         'TR',
+         'stateCont',
+         evTR,
+         ces,
+         sigmaTR>
+  in
+  [
+    TR_Start(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      skTR,
+      pkCH1,
+      pkCH2),
+    In(
+      <'CAEM',
+       'c1',
+       'CH1',
+       'stateCont',
+       <bhCH1,sigEvCH1>,
+       <<'P1',d1>,
+        <'P2',d2>>,
+       sigCH1>
+    ),
+    In(
+      <'CAEM',
+       'c2',
+       'CH2',
+       'stateCont',
+       <bhCH2,sigEvCH2>,
+       <<'P3',d3>,
+        <'P4',d4>>,
+       sigCH2>
+    )
+  ]
+  --[
+      Eq(
+        bhCH1,
+        expectedCHBind1),
+      Eq(
+        verify(
+          sigEvCH1,
+          bhCH1,
+          pkCH1),
+        true),
+      Eq(
+        verify(
+          sigCH1,
+          chHash1,
+          pkCH1),
+        true),
+      Eq(
+        bhCH2,
+        expectedCHBind2),
+      Eq(
+        verify(
+          sigEvCH2,
+          bhCH2,
+          pkCH2),
+        true),
+      Eq(
+        verify(
+          sigCH2,
+          chHash2,
+          pkCH2),
+        true),
+      CAEMVerified(
+        'TR',
+        'CH1',
+        e,
+        kc),
+      CAEMVerified(
+        'TR',
+        'CH2',
+        e,
+        kc),
+      GroupValidated(
+        e,
+        kc),
+      GAEMGenerated(
+        e,
+        gk,
+        kc,
+        ags)
+    ]->
+  [
+    Out(gaem)
+  ]
+
+// Local AGS reconstruction and acceptance
+rule P1_Accept_AGS:
+  let
+      expectedTRBind =
+        h(
+          <'member-evidence',
+           'TR',
+           'lambdaTR',
+           'root',
+           'stateCont',
+           kc>
+        )
+      evTR =
+        <bhTR,
+         sigEvTR>
+      attSum =
+        <'TR',
+         'stateCont',
+         evTR,
+         ces>
+      asd =
+        h(
+          <'attestation-summary',
+           attSum>
+        )
+      ags =
+        <ed,
+         mvd,
+         opd,
+         kc,
+         asd>
+      gsd =
+        h(
+          <'group-state',
+           ags>
+        )
+  in
+  [
+    P1_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR),
+    In(
+      <'GAEM',
+       'TR',
+       'stateCont',
+       <bhTR,sigEvTR>,
+       ces,
+       sigTR>
+    )
+  ]
+  --[
+      Eq(
+        bhTR,
+        expectedTRBind),
+      Eq(
+        verify(
+          sigEvTR,
+          bhTR,
+          pkTR),
+        true),
+      Eq(
+        verify(
+          sigTR,
+          gsd,
+          pkTR),
+        true),
+      LocalAGSAccept(
+        'P1',
+        e,
+        gk,
+        kc,
+        ags)
+    ]->
+  [
+    Accepted_P1(
+      e,
+      gk,
+      kc,
+      ags),
+    ReadyActivate_P1(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+
+rule P2_Accept_AGS:
+  let
+      expectedTRBind =
+        h(
+          <'member-evidence',
+           'TR',
+           'lambdaTR',
+           'root',
+           'stateCont',
+           kc>
+        )
+      evTR =
+        <bhTR,
+         sigEvTR>
+      attSum =
+        <'TR',
+         'stateCont',
+         evTR,
+         ces>
+      asd =
+        h(
+          <'attestation-summary',
+           attSum>
+        )
+      ags =
+        <ed,
+         mvd,
+         opd,
+         kc,
+         asd>
+      gsd =
+        h(
+          <'group-state',
+           ags>
+        )
+  in
+  [
+    P2_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR),
+    In(
+      <'GAEM',
+       'TR',
+       'stateCont',
+       <bhTR,sigEvTR>,
+       ces,
+       sigTR>
+    )
+  ]
+  --[
+      Eq(
+        bhTR,
+        expectedTRBind),
+      Eq(
+        verify(
+          sigEvTR,
+          bhTR,
+          pkTR),
+        true),
+      Eq(
+        verify(
+          sigTR,
+          gsd,
+          pkTR),
+        true),
+      LocalAGSAccept(
+        'P2',
+        e,
+        gk,
+        kc,
+        ags)
+    ]->
+  [
+    Accepted_P2(
+      e,
+      gk,
+      kc,
+      ags),
+    ReadyActivate_P2(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+
+rule P3_Accept_AGS:
+  let
+      expectedTRBind =
+        h(
+          <'member-evidence',
+           'TR',
+           'lambdaTR',
+           'root',
+           'stateCont',
+           kc>
+        )
+      evTR =
+        <bhTR,
+         sigEvTR>
+      attSum =
+        <'TR',
+         'stateCont',
+         evTR,
+         ces>
+      asd =
+        h(
+          <'attestation-summary',
+           attSum>
+        )
+      ags =
+        <ed,
+         mvd,
+         opd,
+         kc,
+         asd>
+      gsd =
+        h(
+          <'group-state',
+           ags>
+        )
+  in
+  [
+    P3_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR),
+    In(
+      <'GAEM',
+       'TR',
+       'stateCont',
+       <bhTR,sigEvTR>,
+       ces,
+       sigTR>
+    )
+  ]
+  --[
+      Eq(
+        bhTR,
+        expectedTRBind),
+      Eq(
+        verify(
+          sigEvTR,
+          bhTR,
+          pkTR),
+        true),
+      Eq(
+        verify(
+          sigTR,
+          gsd,
+          pkTR),
+        true),
+      LocalAGSAccept(
+        'P3',
+        e,
+        gk,
+        kc,
+        ags)
+    ]->
+  [
+    Accepted_P3(
+      e,
+      gk,
+      kc,
+      ags),
+    ReadyActivate_P3(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+
+rule P4_Accept_AGS:
+  let
+      expectedTRBind =
+        h(
+          <'member-evidence',
+           'TR',
+           'lambdaTR',
+           'root',
+           'stateCont',
+           kc>
+        )
+      evTR =
+        <bhTR,
+         sigEvTR>
+      attSum =
+        <'TR',
+         'stateCont',
+         evTR,
+         ces>
+      asd =
+        h(
+          <'attestation-summary',
+           attSum>
+        )
+      ags =
+        <ed,
+         mvd,
+         opd,
+         kc,
+         asd>
+      gsd =
+        h(
+          <'group-state',
+           ags>
+        )
+  in
+  [
+    P4_Wait_GAEM(
+      e,
+      gk,
+      kc,
+      ed,
+      mvd,
+      opd,
+      pkTR),
+    In(
+      <'GAEM',
+       'TR',
+       'stateCont',
+       <bhTR,sigEvTR>,
+       ces,
+       sigTR>
+    )
+  ]
+  --[
+      Eq(
+        bhTR,
+        expectedTRBind),
+      Eq(
+        verify(
+          sigEvTR,
+          bhTR,
+          pkTR),
+        true),
+      Eq(
+        verify(
+          sigTR,
+          gsd,
+          pkTR),
+        true),
+      LocalAGSAccept(
+        'P4',
+        e,
+        gk,
+        kc,
+        ags)
+    ]->
+  [
+    Accepted_P4(
+      e,
+      gk,
+      kc,
+      ags),
+    ReadyActivate_P4(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+
+// Hierarchical confirmation
+rule Confirmation_Complete:
+  [
+    Accepted_P1(
+      e,
+      gk,
+      kc,
+      ags),
+    Accepted_P2(
+      e,
+      gk,
+      kc,
+      ags),
+    Accepted_P3(
+      e,
+      gk,
+      kc,
+      ags),
+    Accepted_P4(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+  --[
+      HierarchicalConfirmationComplete(
+        e,
+        gk,
+        kc,
+        ags)
+    ]->
+  [
+  ]
+
+// Group-key activation
+rule P1_Activate_GK:
+  [
+    ReadyActivate_P1(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+  --[
+      GroupKeyActivated(
+        'P1',
+        e,
+        gk)
+    ]->
+  [
+    Active_P1(
+      e,
+      gk)
+  ]
+
+rule P2_Activate_GK:
+  [
+    ReadyActivate_P2(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+  --[
+      GroupKeyActivated(
+        'P2',
+        e,
+        gk)
+    ]->
+  [
+    Active_P2(
+      e,
+      gk)
+  ]
+
+rule P3_Activate_GK:
+  [
+    ReadyActivate_P3(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+  --[
+      GroupKeyActivated(
+        'P3',
+        e,
+        gk)
+    ]->
+  [
+    Active_P3(
+      e,
+      gk)
+  ]
+
+rule P4_Activate_GK:
+  [
+    ReadyActivate_P4(
+      e,
+      gk,
+      kc,
+      ags)
+  ]
+  --[
+      GroupKeyActivated(
+        'P4',
+        e,
+        gk)
+    ]->
+  [
+    Active_P4(
+      e,
+      gk)
+  ]
+
+rule All_Group_Keys_Activated:
+  [
+    Active_P1(
+      e,
+      gk),
+    Active_P2(
+      e,
+      gk),
+    Active_P3(
+      e,
+      gk),
+    Active_P4(
+      e,
+      gk)
+  ]
+  --[
+      AllGroupKeysActivated(
+        e,
+        gk)
+    ]->
+  [
+  ]
+
+// Security properties
+lemma hierarchical_confirmation_reachable:
+  exists-trace
+  "Ex e gk kc ags #i.
+     HierarchicalConfirmationComplete(
+       e,gk,kc,ags) @ i"
+
+lemma group_confirmation:
+  "All e gk kc ags #i.
+     HierarchicalConfirmationComplete(
+       e,gk,kc,ags) @ i
+     ==>
+     (Ex #m1 #m2 #m3 #m4
+         #a1 #a2 #a3 #a4.
+        MAEMGenerated('P1','c1',e,kc) @ m1
+      & MAEMGenerated('P2','c1',e,kc) @ m2
+      & MAEMGenerated('P3','c2',e,kc) @ m3
+      & MAEMGenerated('P4','c2',e,kc) @ m4
+      & LocalAGSAccept('P1',e,gk,kc,ags) @ a1
+      & LocalAGSAccept('P2',e,gk,kc,ags) @ a2
+      & LocalAGSAccept('P3',e,gk,kc,ags) @ a3
+      & LocalAGSAccept('P4',e,gk,kc,ags) @ a4
+      & #m1 < #a1
+      & #m2 < #a2
+      & #m3 < #a3
+      & #m4 < #a4
+      & #a1 < #i
+      & #a2 < #i
+      & #a3 < #i
+      & #a4 < #i)"
+
+end
+
