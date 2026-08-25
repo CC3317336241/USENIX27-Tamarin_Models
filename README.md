@@ -5,7 +5,7 @@ This repository contains the Tamarin models used for the formal security analysi
 1. group-key establishment;
 2. hierarchical key confirmation;
 3. member join;
-4. member leave; and
+4. member leave;
 5. group-key update.
 
 The models are analyzed under the standard Dolev–Yao adversary model. Cryptographic operations are modeled symbolically using Tamarin's built-in theories for Diffie–Hellman, hashing, and digital signatures as required by each protocol phase.
