@@ -1,0 +1,141 @@
+theory ConfGroup_group_key_update
+begin
+
+builtins: diffie-hellman, signing
+functions: te/1
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @ i ==> x = y"
+
+// Established four-member group
+rule Init_Established_Group:
+  let
+    bk1 = 'g'^~x1
+    bk2 = 'g'^~x2
+    bk3 = 'g'^~x3
+    bk4old = 'g'^~x4old
+    k12 = bk2^~x1
+    bk12 = 'g'^te(k12)
+    k34old = bk3^~x4old
+    bk34old = 'g'^te(k34old)
+    rootOld = bk34old^te(k12)
+  in
+  [ Fr(~e), Fr(~x1), Fr(~x2), Fr(~x3), Fr(~x4old), Fr(~sk4) ]
+  --[ PreUpdateGroupEstablished(~e, rootOld) ]->
+  [
+    P1_PreUpdate(~e, ~x1, bk2, pk(~sk4)),
+    P2_PreUpdate(~e, ~x2, bk1, pk(~sk4)),
+    P3_PreUpdate(~e, ~x3, bk12, pk(~sk4)),
+    P4_Update_Start(~e, ~x4old, bk3, bk12, ~sk4)
+  ]
+
+// P4 refreshes its contribution and broadcasts the signed update
+rule P4_Generate_Key_Update:
+  let
+    bk4new = 'g'^~x4new
+    k34new = bk3^~x4new
+    bk34new = 'g'^te(k34new)
+    rootNew = bk12^te(k34new)
+    treeUpdate = <'KeyTreeUpdate', e, 'P4', bk4new, bk34new>
+    sigP4 = sign(treeUpdate, sk4)
+  in
+  [ P4_Update_Start(e, x4old, bk3, bk12, sk4), Fr(~x4new) ]
+  --[
+    KeyContributionRefreshed('P4', e),
+    KeyUpdateGenerated('P4', e),
+    NewGroupKeyComputed('P4', e, rootNew)
+  ]->
+  [ Out(<treeUpdate, sigP4>), Updated_P4(e, rootNew) ]
+
+// P1, P2, and P3 verify the update and derive the new group key
+rule P1_Compute_New_Group_Key:
+  let
+    treeUpdate = <'KeyTreeUpdate', e, 'P4', bk4new, bk34new>
+    k12 = bk2^x1
+    rootNew = bk34new^te(k12)
+  in
+  [
+    P1_PreUpdate(e, x1, bk2, pkP4),
+    In(<<'KeyTreeUpdate', e, 'P4', bk4new, bk34new>, sigP4>)
+  ]
+  --[
+    Eq(verify(sigP4, treeUpdate, pkP4), true),
+    KeyTreeUpdateVerified('P1', 'P4', e),
+    NewGroupKeyComputed('P1', e, rootNew)
+  ]->
+  [ Updated_P1(e, rootNew) ]
+
+rule P2_Compute_New_Group_Key:
+  let
+    treeUpdate = <'KeyTreeUpdate', e, 'P4', bk4new, bk34new>
+    k12 = bk1^x2
+    rootNew = bk34new^te(k12)
+  in
+  [
+    P2_PreUpdate(e, x2, bk1, pkP4),
+    In(<<'KeyTreeUpdate', e, 'P4', bk4new, bk34new>, sigP4>)
+  ]
+  --[
+    Eq(verify(sigP4, treeUpdate, pkP4), true),
+    KeyTreeUpdateVerified('P2', 'P4', e),
+    NewGroupKeyComputed('P2', e, rootNew)
+  ]->
+  [ Updated_P2(e, rootNew) ]
+
+rule P3_Compute_New_Group_Key:
+  let
+    treeUpdate = <'KeyTreeUpdate', e, 'P4', bk4new, bk34msg>
+    k34new = bk4new^x3
+    expectedBK34 = 'g'^te(k34new)
+    rootNew = bk12^te(k34new)
+  in
+  [
+    P3_PreUpdate(e, x3, bk12, pkP4),
+    In(<<'KeyTreeUpdate', e, 'P4', bk4new, bk34msg>, sigP4>)
+  ]
+  --[
+    Eq(verify(sigP4, treeUpdate, pkP4), true),
+    Eq(bk34msg, expectedBK34),
+    KeyTreeUpdateVerified('P3', 'P4', e),
+    NewGroupKeyComputed('P3', e, rootNew)
+  ]->
+  [ Updated_P3(e, rootNew) ]
+
+// Group-key update completion
+rule Group_Key_Update_Complete:
+  [
+    Updated_P1(e, gk),
+    Updated_P2(e, gk),
+    Updated_P3(e, gk),
+    Updated_P4(e, gk)
+  ]
+  --[ GroupKeyUpdateComplete(e, gk) ]->
+  [ ]
+
+// Security properties
+lemma group_key_update_reachable:
+  exists-trace
+  "Ex e gk #i. GroupKeyUpdateComplete(e,gk) @ i"
+
+lemma group_key_update_agreement:
+  "All e gk #i.
+     GroupKeyUpdateComplete(e,gk) @ i
+     ==>
+     (Ex #p1 #p2 #p3 #p4.
+        NewGroupKeyComputed('P1',e,gk) @ p1
+      & NewGroupKeyComputed('P2',e,gk) @ p2
+      & NewGroupKeyComputed('P3',e,gk) @ p3
+      & NewGroupKeyComputed('P4',e,gk) @ p4
+      & #p1 < #i
+      & #p2 < #i
+      & #p3 < #i
+      & #p4 < #i)"
+
+lemma updated_group_key_secrecy:
+  "All e gk #i.
+     GroupKeyUpdateComplete(e,gk) @ i
+     ==>
+     not (Ex #k. K(gk) @ k)"
+
+end
+

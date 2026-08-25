@@ -1,0 +1,93 @@
+theory ConfGroup_Join_Backward_Secrecy
+
+begin
+
+builtins: diffie-hellman
+
+functions: te/1
+
+// Established pre-join group
+rule Init_Established_Group:
+  let bk1 = 'g'^~x1
+      bk2 = 'g'^~x2
+      bk3old = 'g'^~x3old
+      k12 = bk2^~x1
+      bk12 = 'g'^te(k12)
+      oldGK = bk3old^te(k12)
+  in
+  [ Fr(~e), Fr(~x1), Fr(~x2), Fr(~x3old) ]
+  --[ OldGroupKey(~e, oldGK) ]->
+  [ P1_PreJoin(~e, ~x1, bk2),
+    P2_PreJoin(~e, ~x2, bk1),
+    P3_Sponsor_PreJoin(~e, bk12),
+    P4_Join_Start(~e),
+    Out(<'OldPublicTree', ~e, bk1, bk2, bk3old, bk12>) ]
+
+// Join and sponsor update
+rule P4_Send_Join_Request:
+  let bk4 = 'g'^~x4
+      joinReq = <'JoinRequest', 'P4', e, bk4>
+  in
+  [ P4_Join_Start(e), Fr(~x4) ]
+  --[ JoinRequestGenerated('P4', e) ]->
+  [ Out(joinReq), Join_Request(e, bk4), P4_Wait_Update(e, ~x4) ]
+
+rule P3_Process_Join:
+  let bk3new = 'g'^~x3new
+      k34 = bk4^~x3new
+      bk34 = 'g'^te(k34)
+      newGK = bk12^te(k34)
+      treeUpdate = <'JoinTreeUpdate', e, 'P3', 'P4', bk3new, bk4, bk12, bk34>
+  in
+  [ P3_Sponsor_PreJoin(e, bk12), Join_Request(e, bk4), Fr(~x3new) ]
+  --[ SponsorRefreshed('P3', e) ]->
+  [ Out(treeUpdate),
+    Update_To_P1(e, bk34),
+    Update_To_P2(e, bk34),
+    Update_To_P4(e, bk3new, bk12),
+    Joined_P3(e, newGK) ]
+
+rule P1_Compute_New_Group_Key:
+  let k12 = bk2^x1
+      newGK = bk34^te(k12)
+  in
+  [ P1_PreJoin(e, x1, bk2), Update_To_P1(e, bk34) ]
+  --[]->
+  [ Joined_P1(e, newGK) ]
+
+rule P2_Compute_New_Group_Key:
+  let k12 = bk1^x2
+      newGK = bk34^te(k12)
+  in
+  [ P2_PreJoin(e, x2, bk1), Update_To_P2(e, bk34) ]
+  --[]->
+  [ Joined_P2(e, newGK) ]
+
+rule P4_Compute_New_Group_Key:
+  let k34 = bk3new^x4
+      newGK = bk12^te(k34)
+  in
+  [ P4_Wait_Update(e, x4), Update_To_P4(e, bk3new, bk12) ]
+  --[]->
+  [ Joined_P4(e, newGK), P4_PostJoin_State(e, x4, newGK) ]
+
+rule Member_Join_Complete:
+  [ Joined_P1(e, gk), Joined_P2(e, gk), Joined_P3(e, gk), Joined_P4(e, gk) ]
+  --[ MemberJoinComplete(e, gk) ]->
+  [ JoinComplete_State(e, gk) ]
+
+// Reveal new member state after join
+rule Reveal_New_Member_State:
+  [ JoinComplete_State(e, gk), P4_PostJoin_State(e, x4, gk) ]
+  --[ JoinerStateRevealed('P4', e) ]->
+  [ Out(x4) ]
+
+// Backward-secrecy properties
+lemma joiner_state_reveal_reachable:
+  exists-trace "Ex e oldGK newGK #o #j #r. OldGroupKey(e, oldGK) @ o & MemberJoinComplete(e, newGK) @ j & JoinerStateRevealed('P4', e) @ r & #o < #j & #j < #r"
+
+lemma member_join_backward_secrecy:
+  "All e oldGK #o #r. OldGroupKey(e, oldGK) @ o & JoinerStateRevealed('P4', e) @ r & #o < #r ==> not (Ex #k. K(oldGK) @ k)"
+
+end
+

@@ -1,0 +1,135 @@
+theory ConfGroup_member_leave
+begin
+builtins: diffie-hellman, signing
+functions: te/1
+restriction Equality:
+  "All x y #i. Eq(x, y) @ i ==> x = y"
+
+// Initialization
+rule Init_Established_Group:
+  let
+    bk1 = 'g'^~x1
+    bk2 = 'g'^~x2
+    bk3old = 'g'^~x3old
+    bk4 = 'g'^~x4
+    k12 = bk2^~x1
+    bk12 = 'g'^te(k12)
+    k34 = bk4^~x3old
+    bk34 = 'g'^te(k34)
+    rootOld = bk34^te(k12)
+  in
+  [
+    Fr(~e),
+    Fr(~x1),
+    Fr(~x2),
+    Fr(~x3old),
+    Fr(~x4),
+    Fr(~sk3),
+    Fr(~sk4)
+  ]
+  --[ PreLeaveGroupEstablished(~e, rootOld) ]->
+  [
+    P1_PreLeave(~e, ~x1, bk2, pk(~sk3)),
+    P2_PreLeave(~e, ~x2, bk1, pk(~sk3)),
+    P3_Sponsor_PreLeave(~e, ~x3old, bk12, ~sk3, pk(~sk4)),
+    P4_Leave_Start(~e, ~x4, ~sk4, pk(~sk3))
+  ]
+
+// Leave request
+rule P4_Send_Leave_Request:
+  let
+    leaveReq = <'LeaveRequest', 'P4', e>
+    sigP4 = sign(leaveReq, sk4)
+  in
+  [ P4_Leave_Start(e, x4, sk4, pkSponsor) ]
+  --[ LeaveRequestGenerated('P4', e) ]->
+  [
+    Out(<leaveReq, sigP4>),
+    P4_Leaving_State(e, x4)
+  ]
+
+// Sponsor update
+rule P3_Process_Leave:
+  let
+    leaveReq = <'LeaveRequest', 'P4', e>
+    bk3new = 'g'^~x3new
+    rootNew = bk12^~x3new
+    treeUpdate = <'LeaveTreeUpdate', e, 'P3', 'P4', bk3new, bk12>
+    sigSponsor = sign(treeUpdate, sk3)
+  in
+  [
+    P3_Sponsor_PreLeave(e, x3old, bk12, sk3, pkP4),
+    In(<<'LeaveRequest', 'P4', e>, sigP4>),
+    Fr(~x3new)
+  ]
+  --[
+    Eq(verify(sigP4, leaveReq, pkP4), true),
+    LeaveRequestVerified('P3', 'P4', e),
+    SponsorRefreshed('P3', e),
+    LeaveTreeUpdated('P3', e),
+    NewGroupKeyComputed('P3', e, rootNew)
+  ]->
+  [
+    Out(<treeUpdate, sigSponsor>),
+    Joined_P3(e, rootNew)
+  ]
+
+// Surviving members derive the new group key
+rule P1_Compute_New_Group_Key:
+  let
+    treeUpdate = <'LeaveTreeUpdate', e, 'P3', 'P4', bk3new, bk12msg>
+    k12 = bk2^x1
+    expectedBK12 = 'g'^te(k12)
+    rootNew = bk3new^te(k12)
+  in
+  [
+    P1_PreLeave(e, x1, bk2, pkSponsor),
+    In(<<'LeaveTreeUpdate', e, 'P3', 'P4', bk3new, bk12msg>, sigSponsor>)
+  ]
+  --[
+    Eq(verify(sigSponsor, treeUpdate, pkSponsor), true),
+    Eq(bk12msg, expectedBK12),
+    LeaveTreeUpdateVerified('P1', 'P3', e),
+    NewGroupKeyComputed('P1', e, rootNew)
+  ]->
+  [ Joined_P1(e, rootNew) ]
+
+rule P2_Compute_New_Group_Key:
+  let
+    treeUpdate = <'LeaveTreeUpdate', e, 'P3', 'P4', bk3new, bk12msg>
+    k12 = bk1^x2
+    expectedBK12 = 'g'^te(k12)
+    rootNew = bk3new^te(k12)
+  in
+  [
+    P2_PreLeave(e, x2, bk1, pkSponsor),
+    In(<<'LeaveTreeUpdate', e, 'P3', 'P4', bk3new, bk12msg>, sigSponsor>)
+  ]
+  --[
+    Eq(verify(sigSponsor, treeUpdate, pkSponsor), true),
+    Eq(bk12msg, expectedBK12),
+    LeaveTreeUpdateVerified('P2', 'P3', e),
+    NewGroupKeyComputed('P2', e, rootNew)
+  ]->
+  [ Joined_P2(e, rootNew) ]
+
+// Leave completion
+rule Member_Leave_Complete:
+  [
+    Joined_P1(e, gk),
+    Joined_P2(e, gk),
+    Joined_P3(e, gk)
+  ]
+  --[ MemberLeaveComplete(e, gk) ]->
+  [ ]
+
+// Security properties
+lemma member_leave_reachable:
+  exists-trace
+  "Ex e gk #i. MemberLeaveComplete(e, gk) @ i"
+
+lemma member_leave_group_key_agreement:
+  "All e gk #i. MemberLeaveComplete(e, gk) @ i ==> (Ex #p1 #p2 #p3. NewGroupKeyComputed('P1', e, gk) @ p1 & NewGroupKeyComputed('P2', e, gk) @ p2 & NewGroupKeyComputed('P3', e, gk) @ p3 & #p1 < #i & #p2 < #i & #p3 < #i)"
+
+end
+
