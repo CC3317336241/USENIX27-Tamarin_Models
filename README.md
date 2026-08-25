@@ -1,6 +1,6 @@
 # ConfGroup — Tamarin Models
 
-This repository contains the Tamarin models used for the formal security analysis of **ConfGroup**. The protocol is decomposed into five models corresponding to its main protocol procedures:
+This repository contains the Tamarin models used for the formal security analysis of **ConfGroup**. We model the protocol using five models corresponding to its protocol procedures:
 
 1. group-key establishment;
 2. hierarchical key confirmation;
